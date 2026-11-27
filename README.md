@@ -1,39 +1,61 @@
-# Projet LogiStock — Administrateur Systèmes DevOps — Niveau 6 (EU)
+# LogiStock — Infrastructure DevSecOps sur AWS
 
-Application de gestion d'inventaire pour la PME fictive LogiStock, réalisée dans le cadre de la certification RNCP Titre Professionnel Administrateur Systèmes DevOps — Niveau 6.
+Application de gestion d'inventaire (EPI) déployée sur AWS avec un pipeline
+CI/CD à 11 étapes DevSecOps, supervision Prometheus/Grafana et IaC Terraform/Ansible.
 
-**Candidat :** Bergson Jean-Michel Sanvi AQUEREBURU — École iT — Session Septembre 2026
+- **Production** : https://logistock.duckdns.org
+- **Préprod** : https://logistock-preprod.duckdns.org
+- **Grafana** : https://logistock-grafana.duckdns.org
 
 ---
 
-## Architecture globale
+## Architecture
 
-![Architecture LogiStock — Infrastructure DevSecOps complète](architecture_logistock.png)
+```mermaid
+graph TB
+    subgraph LOCAL["💻 Local & GitHub"]
+        A[👨‍💻 git push main]
+        B["⚙️ GitHub Actions<br/>① Tests Pytest · ② Bandit · ③ Gitleaks<br/>④ Build Docker · ⑤⑥ Trivy · ⑦ Préprod · ⑧ Health check"]
+    end
 
-**Flux de haut en bas :**
-1. Le développeur fait un `git push main` → déclenche GitHub Actions (11 étapes DevSecOps)
-2. Terraform provisionne VPC + Security Group + EC2 ; Ansible installe Docker + Compose + nginx
-3. nginx reçoit les requêtes HTTPS :443 (`logistock.duckdns.org` / Let's Encrypt) et reverse-proxie vers `api-prod:5000`
-4. Prometheus scrape les 5 cibles toutes les 15s ; Grafana affiche 6 panneaux et envoie les alertes vers Slack via 5 règles Prometheus
+    subgraph AWS["☁️ AWS EC2 — eu-west-3 Paris"]
+        C[🔒 nginx HTTPS :443<br/>Let's Encrypt]
+        D[🐍 api-prod :5000<br/>Flask + SQLite]
+        E[🧪 api-preprod :8080]
+        F[📊 Prometheus<br/>scrape 15s — 5 jobs]
+        G[📈 Grafana<br/>6 panneaux + alertes]
+        H[💾 Backup SQLite<br/>crontab 2h00 · rotation 7j]
+    end
+
+    A --> B
+    B -->|"⑨ SSH deploy préprod"| E
+    B -->|"⑩ SSH deploy prod"| C
+    C --> D
+    C --> E
+    F --> D
+    F --> E
+    F --> G
+    G -->|5 règles d'alerte| I[💬 Slack #alertes-logistock]
+```
 
 ---
 
 ## Stack technique
 
-| Composant        | Technologie                                          |
-|------------------|------------------------------------------------------|
-| Application      | Python 3.13 / Flask / SQLite                         |
-| Conteneurisation | Docker + Docker Compose v2.24.0                      |
-| Reverse proxy    | nginx + Let's Encrypt (HTTPS :443)                   |
-| CI/CD            | GitHub Actions — 11 étapes DevSecOps                 |
-| Sécurité SAST    | Bandit (-lll -iii) + Gitleaks                        |
-| Sécurité image   | Trivy (CVE CRITICAL/HIGH + secrets)                  |
-| IaC              | Terraform (VPC + SG + EC2) + Ansible                 |
-| Cloud            | AWS EC2 t3.micro Free Tier — eu-west-3 (Paris)       |
-| OS serveur       | Amazon Linux 2023                                    |
-| Supervision      | Prometheus + Grafana + node-exporter + blackbox-exporter |
-| Alertes          | 5 règles Prometheus → Alertmanager → Slack (#alertes-logistock) |
-| Sauvegarde       | Script Bash + crontab 2h00 — rotation 7j             |
+| Composant | Technologie |
+|---|---|
+| Application | Python 3.13 / Flask / SQLite |
+| Conteneurisation | Docker + Docker Compose v2.24.0 |
+| Reverse proxy | nginx + Let's Encrypt (HTTPS :443) |
+| CI/CD | GitHub Actions — 11 étapes DevSecOps |
+| Sécurité SAST | Bandit (-lll -iii) + Gitleaks |
+| Sécurité image | Trivy (CVE CRITICAL/HIGH + secrets) |
+| IaC | Terraform (VPC + SG + EC2) + Ansible |
+| Cloud | AWS EC2 t3.micro Free Tier — eu-west-3 (Paris) |
+| OS serveur | Amazon Linux 2023 |
+| Supervision | Prometheus + Grafana + node-exporter + blackbox-exporter |
+| Alertes | 5 règles Prometheus → Alertmanager → Slack |
+| Sauvegarde | Script Bash + crontab 2h00 — rotation 7j |
 
 ---
 
@@ -44,116 +66,92 @@ projet-logistock/
 ├── .github/
 │   └── workflows/
 │       └── main.yml              ← Pipeline CI/CD DevSecOps (11 étapes)
-│
 ├── app.py                        ← API Flask (routes, métriques Prometheus)
 ├── test_app.py                   ← 15 tests automatisés (Pytest)
-├── Dockerfile                    ← Image python:3.13-slim + HEALTHCHECK + apt-get upgrade
-├── requirements.txt              ← Dépendances : flask, prometheus_client
-│
+├── Dockerfile                    ← Image python:3.13-slim + HEALTHCHECK
+├── requirements.txt
 ├── docker-compose.yml            ← 6 services : prod, préprod, prometheus,
 │                                    grafana, node-exporter, blackbox-exporter
 ├── prometheus.yml                ← Configuration scraping (5 jobs, 15s)
 ├── alerts.yml                    ← 5 règles d'alerte Prometheus
 ├── grafana/
 │   └── provisioning/
-│       ├── dashboards/
-│       │   └── logistock.json    ← Dashboard exporté (6 panneaux)
-│       ├── datasources/
-│       │   └── prometheus.yml    ← Datasource Prometheus auto-provisionné
+│       ├── dashboards/logistock.json
+│       ├── datasources/prometheus.yml
 │       └── alerting/
-│           ├── contact-points.yaml        ← Webhook Slack
-│           └── notification-policies.yaml ← Règles d'envoi alertes
-│
-├── nginx/
-│   └── logistock.conf            ← Configuration reverse proxy HTTPS
-│
-├── backup.sh                     ← Sauvegarde automatique SQLite (rotation 7j)
-├── provision.sh                  ← Provisionnement initial via Bash + AWS CLI
-├── provision-https.sh            ← Installation nginx + certbot Let's Encrypt
-│
-├── terraform/
-│   └── main.tf                   ← IaC — VPC + Security Group + EC2
-└── ansible/
-    └── playbook.yml              ← Configuration serveur : Docker + Compose
+│           ├── contact-points.yaml
+│           └── notification-policies.yaml
+├── nginx/logistock.conf          ← Reverse proxy HTTPS
+├── backup.sh                     ← Sauvegarde SQLite + rotation 7j
+├── provision.sh                  ← Provisionnement Bash + AWS CLI
+├── provision-https.sh            ← nginx + certbot Let's Encrypt
+├── terraform/main.tf             ← VPC + Security Group + EC2
+└── ansible/playbook.yml          ← Docker + Compose sur le serveur
 ```
 
 ---
 
-## Prérequis
+## Déploiement
 
-- Compte AWS avec AWS CLI configuré (`aws configure`)
-- Git + compte GitHub
-- Clé SSH générée localement (voir section déploiement)
-- Docker installé sur la machine locale (pour les tests)
+### Prérequis
 
----
-
-## Déploiement de l'infrastructure
-
-| Approche | Fichier | Statut |
-|---|---|---|
-| Script Bash + AWS CLI | `provision.sh` | Utilisé en production pour ce projet |
-| Infrastructure as Code | `terraform/main.tf` | Alternative IaC standard (recommandée en équipe) |
-
-La configuration du serveur (Docker, docker-compose) est gérée par Ansible (`ansible/playbook.yml`). L'activation HTTPS est gérée par `provision-https.sh` (nginx + certbot).
-
----
+```bash
+aws configure   # AWS CLI configuré avec tes credentials
+ssh-keygen -t rsa -b 2048 -f logistock-key.pem -N ""
+aws ec2 import-key-pair \
+  --key-name logistock-key \
+  --region eu-west-3 \
+  --public-key-material fileb://logistock-key.pem.pub
+```
 
 ### Option A — Bash (utilisé en production)
 
 ```bash
-# 1. Générer et importer la clé SSH
-ssh-keygen -t rsa -b 2048 -f logistock-ssh-key.pem -N ""
-aws ec2 import-key-pair \
-  --key-name logistock-ssh-key \
-  --region eu-west-3 \
-  --public-key-material fileb://logistock-ssh-key.pem.pub
-
-# 2. Provisionnement via script
 chmod +x provision.sh && ./provision.sh
-
-# 3. Configuration du serveur via Ansible
-ansible-playbook -i <IP_EC2>, -u ec2-user --private-key logistock-ssh-key.pem ansible/playbook.yml
+ansible-playbook -i <IP_EC2>, -u ec2-user \
+  --private-key logistock-key.pem ansible/playbook.yml
+chmod +x provision-https.sh && ./provision-https.sh
 ```
 
----
-
-### Option B — Terraform + Ansible (IaC standard)
+### Option B — Terraform + Ansible (recommandé en équipe)
 
 ```bash
 cd terraform/
 terraform init
 terraform apply -var admin_cidr="<TON_IP>/32"
-
-ansible-playbook -i <IP_EC2>, -u ec2-user --private-key ../logistock-ssh-key.pem ../ansible/playbook.yml
+ansible-playbook -i <IP_EC2>, -u ec2-user \
+  --private-key ../logistock-key.pem ../ansible/playbook.yml
 ```
+
+**Secrets GitHub à configurer (Settings → Secrets) :**
+
+| Secret | Valeur |
+|---|---|
+| `AWS_HOST_IP` | IP publique de l'EC2 |
+| `AWS_SSH_KEY` | Contenu de la clé privée PEM |
+| `SLACK_WEBHOOK_URL` | Webhook Grafana → Slack |
 
 ---
 
 ## Pipeline CI/CD — 11 étapes DevSecOps
 
-Le pipeline se déclenche automatiquement à chaque push sur `main`. **Si une étape échoue, le déploiement est bloqué.**
+Déclenché automatiquement à chaque `git push main`. Si une étape échoue, le déploiement est bloqué.
 
 | # | Étape | Outil | Bloquant |
 |---|---|---|---|
-| 1 | Checkout du code source | actions/checkout | — |
+| 1 | Checkout du code | actions/checkout | — |
 | 2 | Tests automatisés | Pytest (15 cas) | Oui |
 | 3 | Analyse SAST Python | Bandit (-lll -iii) | Oui |
 | 4 | Détection de secrets Git | Gitleaks | Oui |
 | 5 | Build de l'image Docker | docker build | Oui |
 | 6 | Scan CVE image | Trivy (CRITICAL/HIGH) | Oui |
 | 7 | Scan secrets image | Trivy secrets | Oui |
-| 8 | Déploiement préprod | SSH → port 8080 | Oui |
+| 8 | Déploiement préprod | SSH → :8080 | Oui |
 | 9 | Health check préprod | curl /health → HTTP 200 | Oui |
-| 10 | Déploiement prod | SSH → port 5000 | Oui |
+| 10 | Déploiement prod | SSH → :5000 | Oui |
 | 11 | Nettoyage images | docker image prune | Non |
 
 **15 runs réalisés — dernier run vert ✅**
-
-**Secrets GitHub requis :**
-- `AWS_HOST_IP` : adresse IP publique de l'EC2
-- `AWS_SSH_KEY` : contenu de la clé privée PEM
-- `SLACK_WEBHOOK_URL` : webhook Grafana → Slack
 
 ---
 
@@ -162,7 +160,7 @@ Le pipeline se déclenche automatiquement à chaque push sur `main`. **Si une é
 | Service | Port | Rôle |
 |---|---|---|
 | api-prod | :5000 | Flask Production — CRUD articles EPI |
-| api-preprod | :8080 | Flask Préprod — validation CI/CD avant mise en prod |
+| api-preprod | :8080 | Flask Préprod — validation avant mise en prod |
 | prometheus | interne | Collecte métriques toutes les 15s — 5 jobs |
 | grafana | :3000 | Dashboard 6 panneaux + alertes Slack |
 | node-exporter | interne | Métriques système CPU / RAM / Disque |
@@ -174,29 +172,26 @@ Le pipeline se déclenche automatiquement à chaque push sur `main`. **Si une é
 
 ### Prometheus — 5 cibles de scrape
 
-- `logistock-prod` → métriques Flask production (:5000/metrics)
-- `logistock-preprod` → métriques Flask préprod (:8080/metrics)
-- `node-exporter` → métriques système (:9100)
-- `prometheus` → auto-supervision
-- `blackbox-exporter` → sondage HTTP /health → génère `probe_success`
+| Job | Cible | Métriques |
+|---|---|---|
+| logistock-prod | :5000/metrics | Métriques Flask production |
+| logistock-preprod | :8080/metrics | Métriques Flask préprod |
+| node-exporter | :9100 | CPU, RAM, Disque |
+| prometheus | localhost:9090 | Auto-supervision |
+| blackbox-exporter | /health | probe_success |
 
-### Grafana — 6 panneaux
+### Grafana — 6 panneaux (métriques observées)
 
-| Panneau | Type | Valeur observée |
+| Panneau | Type | Valeur |
 |---|---|---|
 | CPU (%) | Gauge | 1,35 % |
 | RAM (%) | Gauge | 73,3 % |
 | Disque (%) | Gauge | 58,1 % |
 | Requêtes HTTP total | Stat | 1 187 requêtes |
-| Latence moyenne (s) | Time series | 0,0003 s — courbes prod + préprod |
-| Latence P95 | Time series | 9,5 ms — SLA < 500 ms respecté |
+| Latence moyenne | Time series | 0,0003 s |
+| Latence P95 | Time series | 9,5 ms (SLA < 500 ms ✅) |
 
-**Accès Grafana :**
-- Public : https://logistock-grafana.duckdns.org
-- Direct admin : http://15.188.50.241:3000
-- Identifiants : `admin` / `Admin`
-
-### 5 règles d'alerte Prometheus
+### 5 règles d'alerte Prometheus → Slack
 
 | Alerte | Condition | Délai | Sévérité | Slack |
 |---|---|---|---|---|
@@ -205,23 +200,6 @@ Le pipeline se déclenche automatiquement à chaque push sur `main`. **Si une é
 | RAMElevee | RAM > 85% | 5 min | warning | Non |
 | DisquePlein | Disque > 90% | 0 min | critical | Oui |
 | LatenceElevee | P95 > 500ms | 5 min | warning | Non |
-
----
-
-## Sauvegarde automatique
-
-```bash
-# Vérifier le crontab
-crontab -l
-# → 0 2 * * * /home/ec2-user/backup.sh
-
-# Tester manuellement
-/home/ec2-user/backup.sh && cat /home/ec2-user/backups/backup.log
-```
-
-- Rotation : 7 dernières sauvegardes conservées
-- Fenêtre de restauration : 7 jours
-- Durée de restauration : < 30 secondes
 
 ---
 
@@ -243,16 +221,13 @@ crontab -l
 
 ### Rollback
 
-**Via Git (recommandé)**
 ```bash
+# Via Git (recommandé — déclenche la pipeline)
 git revert HEAD
 git push origin main
-# → GitHub Actions redéploie automatiquement la version stable
-```
 
-**Manuel sur le serveur**
-```bash
-ssh -i logistock-ssh-key.pem ec2-user@15.188.50.241
+# Manuel sur le serveur
+ssh -i logistock-key.pem ec2-user@<IP_EC2>
 docker images | grep logistock
 docker-compose stop api-prod
 docker tag logistock-api:<VERSION_STABLE> logistock-api:latest
@@ -270,6 +245,21 @@ docker-compose start api-prod
 curl https://logistock.duckdns.org/health
 ```
 
+### Sauvegarde automatique
+
+```bash
+# Vérifier le crontab
+crontab -l
+# → 0 2 * * * /home/ec2-user/backup.sh
+
+# Tester manuellement
+/home/ec2-user/backup.sh && cat /home/ec2-user/backups/backup.log
+```
+
+- Rotation : 7 dernières sauvegardes conservées
+- Fenêtre de restauration : 7 jours
+- Durée de restauration : < 30 secondes
+
 ### Vérification quotidienne (< 2 min)
 
 ```bash
@@ -280,9 +270,9 @@ df -h /                                              # espace disque suffisant ?
 
 ---
 
-## Liens
+## Limites
 
-- **Application (prod)** : https://logistock.duckdns.org
-- **Application (préprod)** : https://logistock-preprod.duckdns.org
-- **Grafana** : https://logistock-grafana.duckdns.org
-- **GitHub** : github.com/Bergson26/projet-logistock
+- SQLite non adapté à une charge multi-utilisateurs — à migrer vers PostgreSQL
+- Single EC2 sans Auto Scaling — pas de haute disponibilité
+- Sauvegarde locale sur le même serveur — pas de réplication distante
+- Pas de WAF devant nginx
