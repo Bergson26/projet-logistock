@@ -1,0 +1,5 @@
+# CVE-2025-47273: setuptools 70.3.0 detecte dans le module ensurepip de Python
+# ensurepip est un module de recuperation systeme, jamais execute en production
+# Version installee et utilisee par l'application : setuptools 84.2.1 - sans CVE
+# Risque residuel acceptable - decision documentee
+CVE-2025-47273
