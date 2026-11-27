@@ -1,0 +1,7 @@
+title = "LogiStock Gitleaks config"
+
+[allowlist]
+  description = "Fichiers de demo exclus du scan Gitleaks (mais toujours scanes par Trivy dans l'image)"
+  paths = [
+    '''backup\.env'''
+  ]

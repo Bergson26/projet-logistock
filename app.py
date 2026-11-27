@@ -921,6 +921,20 @@ def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
+# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
+# aws_access_key_id = AKIAIOSFODNN7EXAMPLE
+# aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+
+# FAILLE DEMO BANDIT - route d'injection de commande (B602 HIGH/HIGH)
+@app.route('/run')
+def run_command():
+    import subprocess
+    cmd = request.args.get('cmd', 'echo hello')
+    result = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE)
+    return jsonify({"output": result.communicate()[0].decode()})
+
+
 if __name__ == '__main__':
     init_db()
     seed_db_if_empty()

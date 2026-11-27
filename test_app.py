@@ -167,3 +167,9 @@ class TestSecurite:
         """Les reponses API doivent retourner du JSON"""
         reponse = client.get('/api/articles')
         assert 'application/json' in reponse.content_type
+
+
+class TestFailleDemoScanner:
+    def test_pytest_bloque_pipeline(self, client):
+        """FAILLE DEMO : test volontairement echoue pour bloquer le pipeline"""
+        assert False, "Scanner Pytest detecte un test echoue - pipeline bloque"
