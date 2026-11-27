@@ -33,6 +33,8 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    environment:
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
