@@ -9,6 +9,7 @@ RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt
 
 # Copie stricte du fichier des dependances avant le code pour optimiser le cache Docker
 COPY requirements.txt .
+RUN pip install --no-cache-dir "setuptools>=78.1.1" "urllib3>=2.8.0" "msgpack>=1.2.3"
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copie du code source de l'application
