@@ -69,6 +69,20 @@ services:
     networks:
       - logistock-network
 
+  # Classification IA des alertes Grafana - appele via http://triage-bot:5001/webhook
+  triage-bot:
+    build: ./triage_bot
+    container_name: triage-bot
+    restart: unless-stopped
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - ALERT_EMAIL=${ALERT_EMAIL}
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL}
+    networks:
+      - logistock-network
+
 networks:
   logistock-network:
     external: true

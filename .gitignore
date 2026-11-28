@@ -17,3 +17,9 @@ data-preprod/
 
 # Variables d'environnement — secrets jamais commites
 .env
+
+# Scripts de demo — contiennent IP et chemins locaux
+demo.ps1
+demo.sh
+cheatsheet-local.txt
+cheatsheet-serveur.txt
