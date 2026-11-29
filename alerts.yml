@@ -24,13 +24,13 @@ groups:
 
       # CPU serveur eleve
       - alert: CPUEleve
-        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
-        for: 5m
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) > 80
+        for: 1m
         labels:
           severity: warning
         annotations:
           summary: "CPU superieur a 80%"
-          description: "Le CPU de l'EC2 depasse 80% depuis 5 minutes (valeur actuelle : {{ $value | printf \"%.1f\" }}%)."
+          description: "Le CPU de l'EC2 depasse 80% depuis 1 minute (valeur actuelle : {{ $value | printf \"%.1f\" }}%)."
 
       # RAM serveur elevee
       - alert: RAMElevee
