@@ -54,6 +54,7 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+          scanners: 'vuln'
 
       # Etape 8 : Scan de secrets dans le systeme de fichiers de l'image
       - name: Scan de secrets dans l'image Docker (Trivy)
