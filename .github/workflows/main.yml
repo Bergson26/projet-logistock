@@ -10,6 +10,10 @@ on:
 jobs:
   build-scan-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+      security-events: write
 
     steps:
       # Etape 1 : Recuperation du code source depuis le depot GitHub
