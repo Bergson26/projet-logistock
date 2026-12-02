@@ -2,6 +2,7 @@
 import json
 import os
 import tempfile
+import unittest
 from app import app, init_db, DB_PATH
 
 # Configuration de l'environnement de test
@@ -167,3 +168,8 @@ class TestSecurite:
         """Les reponses API doivent retourner du JSON"""
         reponse = client.get('/api/articles')
         assert 'application/json' in reponse.content_type
+
+
+class TestFailleDemoScanner(unittest.TestCase):
+    def test_faille_scanner(self):
+        self.fail("FAILLE DEMO : Ce test doit echouer pour bloquer Pytest")
