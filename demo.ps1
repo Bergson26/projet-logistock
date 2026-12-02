@@ -96,6 +96,11 @@ function showalerts {
     Get-Content "$PROJET_DIR\alerts.yml"
 }
 
+function showzap {
+    # Regles ZAP DAST : FAIL sur headers manquants, IGNORE sur faux positifs API sans auth
+    Get-Content "$PROJET_DIR\.zap\rules.tsv"
+}
+
 function showbandit {
     # Lancer Bandit SAST sur app.py : meme commande que le pipeline GitHub Actions
     Set-Location $PROJET_DIR

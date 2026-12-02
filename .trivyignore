@@ -2,10 +2,12 @@
 # ensurepip est un module de recuperation systeme, jamais execute en production
 # Version installee et utilisee par l'application : setuptools 84.2.1 - sans CVE
 # Risque residuel acceptable - decision documentee
+# expires: 2027-06-01
 CVE-2025-47273
 
 # CVE Go image base Debian - DoS uniquement, hors perimetre applicatif
 # Publiees oct 2026, aucun correctif Debian disponible, Flask n'utilise pas Go net/http
+# expires: 2027-06-01
 CVE-2026-78667
 CVE-2026-78669
 CVE-2026-97031
@@ -14,6 +16,7 @@ CVE-2026-97031
 # Tous ces CVE sont dans les binaires Go embarques dans Debian, pas dans notre code Python/Flask
 # Notre API Flask n'utilise pas Go net/http, html/template, crypto/tls ou encoding/*
 # Correction attendue lors du prochain rebuild officiel de l'image python:3.13-slim
+# expires: 2027-03-01
 CVE-2023-45288
 CVE-2024-24790
 CVE-2024-34156
