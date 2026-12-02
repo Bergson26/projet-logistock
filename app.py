@@ -5,9 +5,6 @@ import subprocess
 from flask import Flask, g, request, jsonify, Response, render_template_string, redirect, url_for
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
-# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
-AWS_ACCESS_KEY_ID = "AKIAQSF2KLP9XMVTD4RJ"
-AWS_SECRET_ACCESS_KEY = "rZ8gKp3nXwT2Lm7QvY1cBhN6oAeD0FjUs9iW4Ky"
 
 app = Flask(__name__)
 
