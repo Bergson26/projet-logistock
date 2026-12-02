@@ -921,9 +921,6 @@ def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
-# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
-AWS_ACCESS_KEY_ID = "AKIAQSF2KLP9XMVTD4RJ"
-AWS_SECRET_ACCESS_KEY = "rZ8gKp3nXwT2Lm7QvY1cBhN6oAeD0FjUs9iW4Ky"
 
 
 
