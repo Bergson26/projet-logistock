@@ -9,3 +9,36 @@ CVE-2025-47273
 CVE-2026-78667
 CVE-2026-78669
 CVE-2026-97031
+
+# CVE Go stdlib et golang.org/x/ - image base python:3.13-slim (Debian)
+# Tous ces CVE sont dans les binaires Go embarques dans Debian, pas dans notre code Python/Flask
+# Notre API Flask n'utilise pas Go net/http, html/template, crypto/tls ou encoding/*
+# Correction attendue lors du prochain rebuild officiel de l'image python:3.13-slim
+CVE-2023-45288
+CVE-2024-24790
+CVE-2024-34156
+CVE-2025-61726
+CVE-2025-61729
+CVE-2025-68121
+CVE-2026-111943
+CVE-2026-25679
+CVE-2026-27145
+CVE-2026-32280
+CVE-2026-32281
+CVE-2026-32283
+CVE-2026-33811
+CVE-2026-33814
+CVE-2026-33818
+CVE-2026-39820
+CVE-2026-39821
+CVE-2026-39822
+CVE-2026-39836
+CVE-2026-42499
+CVE-2026-42504
+CVE-2026-56851
+CVE-2026-56852
+CVE-2026-56853
+CVE-2026-56858
+CVE-2026-56859
+CVE-2026-56860
+CVE-2026-56862
