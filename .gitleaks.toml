@@ -1,5 +1,11 @@
 title = "LogiStock Gitleaks config"
 
+[[rules]]
+id = "aws-access-key-demo"
+description = "AWS Access Key detecte dans le code source"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "credentials"]
+
 [allowlist]
   description = "Fichiers de demo exclus du scan Gitleaks (mais toujours scanes par Trivy dans l'image)"
   paths = [

@@ -38,7 +38,7 @@ jobs:
         run: |
           wget -q https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
           tar xzf gitleaks_8.18.4_linux_x64.tar.gz gitleaks
-          ./gitleaks detect --no-git --exit-code 1 -v
+          ./gitleaks detect --no-git --exit-code 1 -v --config .gitleaks.toml
 
       # Etape 6 : Construction de l'image Docker locale pour l'analyse
       - name: Build de l'image Docker applicative
