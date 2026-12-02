@@ -1,0 +1,7 @@
+10020	FAIL	X-Frame-Options header manquant - risque clickjacking
+10021	FAIL	X-Content-Type-Options header manquant - risque MIME sniffing
+10015	IGNORE	Cache-control header - API stateless sans cache sensible
+10054	IGNORE	Cookie sans Secure flag - pas de cookies dans cette API
+10112	IGNORE	Session ID dans URL - pas de sessions dans cette API
+10202	IGNORE	Absence authentification - API interne volontaire
+10027	IGNORE	Commentaires suspects - commentaires de documentation en francais
