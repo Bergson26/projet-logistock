@@ -807,6 +807,13 @@ def record_latency(response):
     return response
 
 
+@app.after_request
+def add_security_headers(response):
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
 # Route 1 : Interface web
 @app.route('/', methods=['GET'])
 def index():
