@@ -3,3 +3,9 @@
 # Version installee et utilisee par l'application : setuptools 84.2.1 - sans CVE
 # Risque residuel acceptable - decision documentee
 CVE-2025-47273
+
+# CVE Go image base Debian - DoS uniquement, hors perimetre applicatif
+# Publiees oct 2026, aucun correctif Debian disponible, Flask n'utilise pas Go net/http
+CVE-2026-78667
+CVE-2026-78669
+CVE-2026-97031
