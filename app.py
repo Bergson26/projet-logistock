@@ -5,8 +5,6 @@ import subprocess
 from flask import Flask, g, request, jsonify, Response, render_template_string, redirect, url_for
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
-# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
-GITHUB_TOKEN = "ghp_oTbUAfb6B2Cx7PJLYQdM5SLQtVnp0A3BkR4p"
 
 app = Flask(__name__)
 
