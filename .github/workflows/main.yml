@@ -106,15 +106,15 @@ jobs:
       - name: Scan DAST avec OWASP ZAP (pre-production)
         # Pas de condition : tourne sur main ET demo/faille-volontaire
         run: |
-          mkdir -p /tmp/zap-work/.zap
-          cp .zap/rules.tsv /tmp/zap-work/.zap/
+          mkdir -p /tmp/zap-work
+          cp .zap/rules.tsv /tmp/zap-work/rules.tsv
           chmod -R 777 /tmp/zap-work
           docker run --rm \
             -v /tmp/zap-work:/zap/wrk/:rw \
             -t ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t https://logistock-preprod.duckdns.org \
-            -c .zap/rules.tsv || EXIT_CODE=$?
+            -c /zap/wrk/rules.tsv || EXIT_CODE=$?
           if [ "${EXIT_CODE:-0}" -eq 2 ]; then
             echo "DAST ECHEC : failles critiques detectees - deploiement bloque"
             exit 1
