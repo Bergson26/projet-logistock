@@ -293,18 +293,18 @@ function fix3 {
         if ($lines[$i] -match "FAILLE DEMO GITLEAKS") { $start = $i; break }
     }
     if ($start -ge 0) {
-        $end = $start + 2
+        $end = $start + 1
         $result = @()
         for ($i = 0; $i -lt $lines.Count; $i++) {
             if ($i -lt $start -or $i -gt $end) { $result += $lines[$i] }
         }
         Set-Content "app.py" $result -Encoding UTF8
-        Write-Host "Cles AWS supprimees"
+        Write-Host "Token GitHub supprime"
     } else {
         Write-Host "Faille Gitleaks deja supprimee ou absente"
     }
     git add app.py
-    git commit -m "fix: suppression cles AWS detectees par Gitleaks"
+    git commit -m "fix: suppression token GitHub detecte par Gitleaks"
     git push origin $BRANCHE
     Write-Host "fix3 OK"
 }
