@@ -39,9 +39,12 @@ jobs:
 
       # Etape 5 : Detection de secrets dans le code source (cles API, mots de passe commites)
       - name: Detection de secrets avec Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/repo \
+            zricethezav/gitleaks:latest \
+            detect --source=/repo --no-git -v \
+            --config=/repo/.gitleaks.toml
 
       # Etape 6 : Construction de l'image Docker locale pour l'analyse
       - name: Build de l'image Docker applicative
