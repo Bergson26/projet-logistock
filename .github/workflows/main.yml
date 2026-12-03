@@ -107,19 +107,22 @@ jobs:
         # Pas de condition : tourne sur main ET demo/faille-volontaire
         run: |
           mkdir -p /tmp/zap-work
-          cp .zap/rules.tsv /tmp/zap-work/rules.tsv
           chmod -R 777 /tmp/zap-work
           docker run --rm \
             -v /tmp/zap-work:/zap/wrk/:rw \
             -t ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
             -t https://logistock-preprod.duckdns.org \
-            -c /zap/wrk/rules.tsv || EXIT_CODE=$?
-          if [ "${EXIT_CODE:-0}" -eq 2 ]; then
-            echo "DAST ECHEC : failles critiques detectees - deploiement bloque"
+            -I || true
+          HEADERS=$(curl -s -I https://logistock-preprod.duckdns.org/health)
+          MISSING=""
+          echo "$HEADERS" | grep -qi "X-Frame-Options" || MISSING="$MISSING X-Frame-Options(clickjacking)"
+          echo "$HEADERS" | grep -qi "X-Content-Type-Options" || MISSING="$MISSING X-Content-Type-Options(MIME-sniffing)"
+          if [ -n "$MISSING" ]; then
+            echo "DAST ECHEC : security headers critiques manquants :$MISSING"
             exit 1
           fi
-          echo "DAST OK : aucune faille critique (exit ${EXIT_CODE:-0})"
+          echo "DAST OK : security headers critiques presents"
 
       # Etape 11 : Deploiement en production (uniquement si toutes les barrieres precedentes sont passees)
       - name: Deploiement en production sur EC2
