@@ -1,56 +1,52 @@
-﻿import sqlite3
+import sqlite3
 import os
 import time
-import subprocess
 from flask import Flask, g, request, jsonify, Response, render_template_string, redirect, url_for
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
-
-# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
-GITHUB_TOKEN = "ghp_oTbUAfb6B2Cx7PJLYQdM5SLQtVnp0A3BkR4p"
 
 app = Flask(__name__)
 
 DB_PATH = os.path.join('/app/data', 'inventaire.db')
 
 CATEGORIES = [
-    "Protection tÃªte",
+    "Protection tête",
     "Protection mains",
     "Protection corps",
     "Protection pieds",
-    "Protection ouÃ¯e",
+    "Protection ouïe",
     "Protection yeux",
     "Protection respiratoire",
     "Autre"
 ]
 
 ARTICLES_INITIAUX = [
-    ("Casque de chantier blanc",         48,  "Protection tÃªte",          10),
-    ("Casque de chantier jaune",          32,  "Protection tÃªte",          10),
-    ("Casque de chantier rouge",          14,  "Protection tÃªte",          10),
-    ("VisiÃ¨re de protection polycarbonate", 9, "Protection tÃªte",           5),
+    ("Casque de chantier blanc",         48,  "Protection tête",          10),
+    ("Casque de chantier jaune",          32,  "Protection tête",          10),
+    ("Casque de chantier rouge",          14,  "Protection tête",          10),
+    ("Visière de protection polycarbonate", 9, "Protection tête",           5),
     ("Gants anti-coupure niveau 3 T8",   67,  "Protection mains",         20),
     ("Gants anti-coupure niveau 3 T9",   43,  "Protection mains",         20),
     ("Gants anti-coupure niveau 3 T10",  29,  "Protection mains",         20),
     ("Gants thermo-isolants T9",          6,  "Protection mains",         15),
-    ("Gants Ã©tanches noirs T9",          38,  "Protection mains",         15),
-    ("Gilet haute visibilitÃ© classe 2",  54,  "Protection corps",         15),
-    ("Gilet haute visibilitÃ© classe 3",  21,  "Protection corps",         10),
+    ("Gants étanches noirs T9",          38,  "Protection mains",         15),
+    ("Gilet haute visibilité classe 2",  54,  "Protection corps",         15),
+    ("Gilet haute visibilité classe 3",  21,  "Protection corps",         10),
     ("Harnais antichute 1 point",         7,  "Protection corps",         10),
     ("Harnais antichute 2 points",        4,  "Protection corps",          8),
     ("Combinaison jetable T.L",          28,  "Protection corps",         10),
     ("Combinaison jetable T.XL",         11,  "Protection corps",         10),
-    ("GenouillÃ¨res de chantier",         19,  "Protection corps",          5),
-    ("Bottes de sÃ©curitÃ© T41",           14,  "Protection pieds",          8),
-    ("Bottes de sÃ©curitÃ© T42",           12,  "Protection pieds",          8),
-    ("Bottes de sÃ©curitÃ© T43",            5,  "Protection pieds",          8),
-    ("Bottes de sÃ©curitÃ© T44",           18,  "Protection pieds",          8),
-    ("Bottes de sÃ©curitÃ© T45",            9,  "Protection pieds",          8),
-    ("Protections auditives jetables",  230,  "Protection ouÃ¯e",          50),
-    ("Casque anti-bruit SNR 30dB",       19,  "Protection ouÃ¯e",           8),
-    ("Bouchons d'oreilles rÃ©utilisables", 76, "Protection ouÃ¯e",          20),
+    ("Genouillères de chantier",         19,  "Protection corps",          5),
+    ("Bottes de sécurité T41",           14,  "Protection pieds",          8),
+    ("Bottes de sécurité T42",           12,  "Protection pieds",          8),
+    ("Bottes de sécurité T43",            5,  "Protection pieds",          8),
+    ("Bottes de sécurité T44",           18,  "Protection pieds",          8),
+    ("Bottes de sécurité T45",            9,  "Protection pieds",          8),
+    ("Protections auditives jetables",  230,  "Protection ouïe",          50),
+    ("Casque anti-bruit SNR 30dB",       19,  "Protection ouïe",           8),
+    ("Bouchons d'oreilles réutilisables", 76, "Protection ouïe",          20),
     ("Lunettes de protection incolores", 87,  "Protection yeux",          20),
-    ("Lunettes de protection teintÃ©es",  34,  "Protection yeux",          15),
-    ("Lunettes panoramiques Ã©tanches",    8,  "Protection yeux",          10),
+    ("Lunettes de protection teintées",  34,  "Protection yeux",          15),
+    ("Lunettes panoramiques étanches",    8,  "Protection yeux",          10),
     ("Masque FFP2 sans valve",          145,  "Protection respiratoire",  30),
     ("Masque FFP3 avec valve",           62,  "Protection respiratoire",  20),
     ("Demi-masque filtrant A2P3",        17,  "Protection respiratoire",  10),
@@ -74,7 +70,7 @@ TEMPLATE_HTML = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LogiStock â€” Gestion d'inventaire</title>
+    <title>LogiStock — Gestion d'inventaire</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -450,14 +446,14 @@ TEMPLATE_HTML = """
 <header>
     <div class="header-inner">
         <div class="header-logo">
-            <div class="logo-icon">ðŸ¦º</div>
+            <div class="logo-icon">🦺</div>
             <div>
                 <h1>LogiStock</h1>
-                <span>Gestion de matÃ©riel de sÃ©curitÃ©</span>
+                <span>Gestion de matériel de sécurité</span>
             </div>
         </div>
         <div class="header-meta">
-            Infrastructure DevSecOps â€” AWS EC2<br>
+            Infrastructure DevSecOps — AWS EC2<br>
             Prometheus + Grafana
         </div>
     </div>
@@ -470,17 +466,17 @@ TEMPLATE_HTML = """
         <div class="stat-card success">
             <div class="stat-label">Total articles</div>
             <div class="stat-value">{{ stats.total_articles }}</div>
-            <div class="stat-sub">rÃ©fÃ©rences en inventaire</div>
+            <div class="stat-sub">références en inventaire</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Stock total</div>
             <div class="stat-value">{{ stats.total_stock }}</div>
-            <div class="stat-sub">unitÃ©s disponibles</div>
+            <div class="stat-sub">unités disponibles</div>
         </div>
         <div class="stat-card warning">
             <div class="stat-label">Stocks faibles</div>
             <div class="stat-value">{{ stats.alerte_warning }}</div>
-            <div class="stat-sub">sous 2Ã— le seuil d'alerte</div>
+            <div class="stat-sub">sous 2× le seuil d'alerte</div>
         </div>
         <div class="stat-card danger">
             <div class="stat-label">Stocks critiques</div>
@@ -492,8 +488,8 @@ TEMPLATE_HTML = """
     <!-- ADD FORM -->
     <div class="panel">
         <div class="panel-header">
-            <span>âž•</span>
-            <h2>Ajouter un article Ã  l'inventaire</h2>
+            <span>➕</span>
+            <h2>Ajouter un article à l'inventaire</h2>
         </div>
         <div class="panel-body">
             <form method="POST" action="/ajouter">
@@ -503,11 +499,11 @@ TEMPLATE_HTML = """
                         <input type="text" name="nom" placeholder="Ex : Casque de chantier blanc" required>
                     </div>
                     <div class="form-group">
-                        <label>QuantitÃ©</label>
+                        <label>Quantité</label>
                         <input type="number" name="quantite" placeholder="0" min="0" required>
                     </div>
                     <div class="form-group">
-                        <label>CatÃ©gorie</label>
+                        <label>Catégorie</label>
                         <select name="categorie">
                             {% for cat in categories %}
                             <option value="{{ cat }}">{{ cat }}</option>
@@ -520,7 +516,7 @@ TEMPLATE_HTML = """
                     </div>
                     <div class="form-group btn-wrap" style="display:flex;align-items:flex-end;">
                         <button type="submit" class="btn btn-primary" style="width:100%">
-                            âž• Ajouter
+                            ➕ Ajouter
                         </button>
                     </div>
                 </div>
@@ -532,10 +528,10 @@ TEMPLATE_HTML = """
     <div class="panel">
         <div class="filters">
             <div class="search-wrap">
-                <span class="search-icon">ðŸ”</span>
-                <input type="text" id="searchInput" placeholder="Rechercher un articleâ€¦" oninput="filtrerTable()">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Rechercher un article…" oninput="filtrerTable()">
             </div>
-            <span class="filter-label">CatÃ©gorie :</span>
+            <span class="filter-label">Catégorie :</span>
             <select class="filter-select" id="catFilter" onchange="filtrerTable()">
                 <option value="">Toutes</option>
                 {% for cat in categories %}
@@ -544,9 +540,9 @@ TEMPLATE_HTML = """
             </select>
             <select class="filter-select" id="alertFilter" onchange="filtrerTable()">
                 <option value="">Tous les stocks</option>
-                <option value="critique">â›” Critiques</option>
-                <option value="warning">âš ï¸ Faibles</option>
-                <option value="ok">âœ… OK</option>
+                <option value="critique">⛔ Critiques</option>
+                <option value="warning">⚠️ Faibles</option>
+                <option value="ok">✅ OK</option>
             </select>
         </div>
 
@@ -556,8 +552,8 @@ TEMPLATE_HTML = """
                     <tr>
                         <th>ID</th>
                         <th>Article</th>
-                        <th>CatÃ©gorie</th>
-                        <th>QuantitÃ©</th>
+                        <th>Catégorie</th>
+                        <th>Quantité</th>
                         <th>Seuil alerte</th>
                         <th>Statut</th>
                         <th>Actions</th>
@@ -580,11 +576,11 @@ TEMPLATE_HTML = """
                         <td style="color:#a0aec0;font-size:0.85rem;">{{ a[4] }}</td>
                         <td>
                             {% if statut == 'critique' %}
-                                <span class="badge badge-danger">â›” Critique</span>
+                                <span class="badge badge-danger">⛔ Critique</span>
                             {% elif statut == 'warning' %}
-                                <span class="badge badge-warning">âš ï¸ Faible</span>
+                                <span class="badge badge-warning">⚠️ Faible</span>
                             {% else %}
-                                <span class="badge badge-ok">âœ… OK</span>
+                                <span class="badge badge-ok">✅ OK</span>
                             {% endif %}
                         </td>
                         <td>
@@ -596,13 +592,13 @@ TEMPLATE_HTML = """
                                     data-categorie="{{ a[3]|e }}"
                                     data-seuil="{{ a[4] }}"
                                     onclick="ouvrirEditModal(this)">
-                                    âœï¸ Modifier
+                                    ✏️ Modifier
                                 </button>
                                 <button class="btn btn-danger"
                                     data-id="{{ a[0] }}"
                                     data-nom="{{ a[1]|e }}"
                                     onclick="supprimerArticle(this)">
-                                    ðŸ—‘ï¸ Supprimer
+                                    🗑️ Supprimer
                                 </button>
                             </div>
                         </td>
@@ -612,7 +608,7 @@ TEMPLATE_HTML = """
                     <tr>
                         <td colspan="7">
                             <div class="empty">
-                                <div class="empty-icon">ðŸ“¦</div>
+                                <div class="empty-icon">📦</div>
                                 <p>Aucun article dans l'inventaire.<br>Ajoutez votre premier article ci-dessus.</p>
                             </div>
                         </td>
@@ -623,7 +619,7 @@ TEMPLATE_HTML = """
         </div>
 
         <div style="padding:14px 24px;border-top:1px solid #e2e8f0;font-size:0.8rem;color:#a0aec0;">
-            <span id="countLabel">{{ articles|length }} article(s) affichÃ©(s)</span>
+            <span id="countLabel">{{ articles|length }} article(s) affiché(s)</span>
         </div>
     </div>
 
@@ -632,14 +628,14 @@ TEMPLATE_HTML = """
 <!-- MODAL MODIFICATION -->
 <div class="modal-overlay" id="editModal">
     <div class="modal">
-        <h3>âœï¸ Modifier l'article</h3>
+        <h3>✏️ Modifier l'article</h3>
         <div class="modal-form-grid">
             <div class="form-group full">
                 <label>Nom de l'article</label>
                 <input type="text" id="edit_nom">
             </div>
             <div class="form-group">
-                <label>QuantitÃ©</label>
+                <label>Quantité</label>
                 <input type="number" id="edit_quantite" min="0">
             </div>
             <div class="form-group">
@@ -647,7 +643,7 @@ TEMPLATE_HTML = """
                 <input type="number" id="edit_seuil" min="0">
             </div>
             <div class="form-group full">
-                <label>CatÃ©gorie</label>
+                <label>Catégorie</label>
                 <select id="edit_categorie">
                     {% for cat in categories %}
                     <option value="{{ cat }}">{{ cat }}</option>
@@ -657,13 +653,13 @@ TEMPLATE_HTML = """
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="fermerModal()">Annuler</button>
-            <button class="btn btn-primary" onclick="sauvegarderModif()">ðŸ’¾ Enregistrer</button>
+            <button class="btn btn-primary" onclick="sauvegarderModif()">💾 Enregistrer</button>
         </div>
     </div>
 </div>
 
 <footer>
-    LogiStock â€” Infrastructure DevSecOps sur AWS EC2 | Prometheus + Grafana | Pipeline CI/CD GitHub Actions
+    LogiStock — Infrastructure DevSecOps sur AWS EC2 | Prometheus + Grafana | Pipeline CI/CD GitHub Actions
 </footer>
 
 <script>
@@ -693,7 +689,7 @@ function filtrerTable() {
         }
     });
 
-    document.getElementById('countLabel').textContent = count + ' article(s) affichÃ©(s)';
+    document.getElementById('countLabel').textContent = count + ' article(s) affiché(s)';
 }
 
 function supprimerArticle(btn) {
@@ -810,8 +806,13 @@ def record_latency(response):
         LATENCE_REQUETES.observe(time.time() - g.start)
     return response
 
-# FAILLE DEMO ZAP - security headers manquants (X-Frame-Options, X-Content-Type-Options)
-# Risque : clickjacking et MIME sniffing - corriger avec fix6
+
+@app.after_request
+def add_security_headers(response):
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
 
 # Route 1 : Interface web
 @app.route('/', methods=['GET'])
@@ -822,7 +823,7 @@ def index():
     articles = c.fetchall()
     conn.close()
     REQUETES_TOTALES.labels(methode='GET', route='/', statut='200').inc()
-    return render_template_string(  # nosec B703 â€” template statique, aucune entree utilisateur injectee directement
+    return render_template_string(  # nosec B703 — template statique, aucune entree utilisateur injectee directement
         TEMPLATE_HTML,
         articles=articles,
         categories=CATEGORIES,
@@ -849,7 +850,7 @@ def ajouter():
     return redirect('/')
 
 
-# Route 3 : API REST â€” liste des articles
+# Route 3 : API REST — liste des articles
 @app.route('/api/articles', methods=['GET'])
 def get_articles():
     conn = get_conn()
@@ -865,7 +866,7 @@ def get_articles():
     return jsonify(resultat)
 
 
-# Route 4 : API REST â€” ajout article
+# Route 4 : API REST — ajout article
 @app.route('/api/articles', methods=['POST'])
 def add_article():
     data = request.get_json()
@@ -885,7 +886,7 @@ def add_article():
     return jsonify({"message": "Article ajoute avec succes"}), 201
 
 
-# Route 5 : API REST â€” modification article
+# Route 5 : API REST — modification article
 @app.route('/api/articles/<int:article_id>', methods=['PUT'])
 def update_article(article_id):
     data = request.get_json()
@@ -903,7 +904,7 @@ def update_article(article_id):
     return jsonify({"message": "Article modifie avec succes"}), 200
 
 
-# Route 6 : API REST â€” suppression article
+# Route 6 : API REST — suppression article
 @app.route('/api/articles/<int:article_id>', methods=['DELETE'])
 def delete_article(article_id):
     conn = get_conn()
@@ -921,15 +922,10 @@ def health_check():
     return jsonify({"statut": "ok", "service": "logistock-api"}), 200
 
 
-# Route 8 : MÃ©triques Prometheus
+# Route 8 : Métriques Prometheus
 @app.route('/metrics')
 def metrics():
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
-
-
-
-
-
 
 
 if __name__ == '__main__':
