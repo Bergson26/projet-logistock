@@ -930,6 +930,14 @@ def metrics():
 
 
 
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
 if __name__ == '__main__':
     init_db()
     seed_db_if_empty()
