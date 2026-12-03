@@ -168,3 +168,8 @@ class TestSecurite:
         """Les reponses API doivent retourner du JSON"""
         reponse = client.get('/api/articles')
         assert 'application/json' in reponse.content_type
+
+
+class TestFailleDemoScanner(unittest.TestCase):
+    def test_faille_scanner(self):
+        self.fail("FAILLE DEMO : Ce test doit echouer pour bloquer Pytest")

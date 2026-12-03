@@ -5,6 +5,9 @@ import subprocess
 from flask import Flask, g, request, jsonify, Response, render_template_string, redirect, url_for
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
+# FAILLE DEMO GITLEAKS - credentials a supprimer avant merge
+AWS_ACCESS_KEY_ID = "AKIAQSF2KLP9XMVTD4RJ"
+AWS_SECRET_ACCESS_KEY = "rZ8gKp3nXwT2Lm7QvY1cBhN6oAeD0FjUs9iW4Ky"
 
 app = Flask(__name__)
 
@@ -808,13 +811,8 @@ def record_latency(response):
         LATENCE_REQUETES.observe(time.time() - g.start)
     return response
 
-
-@app.after_request
-def add_security_headers(response):
-    response.headers['X-Frame-Options'] = 'DENY'
-    response.headers['X-Content-Type-Options'] = 'nosniff'
-    return response
-
+# FAILLE DEMO ZAP - security headers manquants (X-Frame-Options, X-Content-Type-Options)
+# Risque : clickjacking et MIME sniffing - corriger avec fix6
 
 # Route 1 : Interface web
 @app.route('/', methods=['GET'])
@@ -933,6 +931,13 @@ def metrics():
 
 
 
+
+# FAILLE DEMO BANDIT - injection de commande shell (B602 HIGH/HIGH)
+@app.route('/run')
+def run_cmd():
+    cmd = request.args.get('cmd', 'echo hello')
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    return jsonify({'output': result.stdout, 'error': result.stderr})
 
 if __name__ == '__main__':
     init_db()
