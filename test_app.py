@@ -1,7 +1,8 @@
-import pytest
+﻿import pytest
 import json
 import os
 import tempfile
+import unittest
 from app import app, init_db, DB_PATH
 
 # Configuration de l'environnement de test
