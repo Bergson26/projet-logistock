@@ -361,6 +361,22 @@ function fix5 {
     Write-Host "fix5 OK - dernier scanner"
 }
 
+function fixall {
+    # Appliquer tous les correctifs en un seul commit pour obtenir un pipeline vert rapidement
+    # Utiliser avant reset pour avoir un run vert de reference avant de relancer la demo
+    Write-Host "fixall - Application de tous les correctifs depuis main..."
+    Set-Location $PROJET_DIR
+    git checkout main -- test_app.py app.py requirements.txt
+    if (Test-Path "backup.env") {
+        git rm backup.env
+        Write-Host "backup.env supprime"
+    }
+    git add test_app.py app.py requirements.txt
+    git commit -m "fix: tous les correctifs appliques - pipeline vert"
+    git push origin $BRANCHE
+    Write-Host "fixall OK - pipeline va passer au vert complet (puis lancer reset pour reprendre la demo)"
+}
+
 function reset {
     # Restaurer les 6 failles depuis le tag failles-initiales pour une nouvelle demo
     Write-Host "reset - Restauration des 6 failles..."
