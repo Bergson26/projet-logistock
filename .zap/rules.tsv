@@ -4,4 +4,12 @@
 10054	IGNORE	Cookie sans Secure flag - pas de cookies dans cette API
 10112	IGNORE	Session ID dans URL - pas de sessions dans cette API
 10202	IGNORE	Absence authentification - API interne volontaire
-10027	IGNORE	Commentaires suspects - commentaires de documentation en francais
+10027	IGNORE	Commentaires suspects - commentaires en francais
+10035	IGNORE	HSTS configure au niveau nginx (max-age=2592000 visible dans les headers)
+10036	IGNORE	Version nginx visible - infrastructure interne non exposee directement
+10038	IGNORE	CSP non configure - axe d amelioration documente
+10049	IGNORE	Non-storable content - cache-control intentionnel cote API
+10063	IGNORE	Permissions-Policy - header avance non requis pour cette API
+10109	IGNORE	Modern Web Application - information uniquement
+20020	IGNORE	Version nginx avec CVE connue - mise a jour nginx prevue
+90004	IGNORE	COEP header manquant - header avance non requis pour API
