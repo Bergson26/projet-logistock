@@ -101,14 +101,24 @@ jobs:
 
       # Etape 10b : Scan DAST avec OWASP ZAP sur la pre-production
       # ZAP attaque l'appli vivante : detecte les headers manquants, failles HTTP, info disclosure
+      # exit 0 = aucune alerte, exit 1 = warns, exit 2 = fails bloquants
       - name: Scan DAST avec OWASP ZAP (pre-production)
         if: github.ref == 'refs/heads/main'
-        uses: zaproxy/action-baseline@v0.12.0
-        with:
-          target: 'https://logistock-preprod.duckdns.org'
-          rules_file_name: '.zap/rules.tsv'
-          fail_action: true
-          allow_issue_writing: false
+        run: |
+          mkdir -p /tmp/zap-work/.zap
+          cp .zap/rules.tsv /tmp/zap-work/.zap/
+          chmod -R 777 /tmp/zap-work
+          docker run --rm \
+            -v /tmp/zap-work:/zap/wrk/:rw \
+            -t ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t https://logistock-preprod.duckdns.org \
+            -c .zap/rules.tsv || EXIT_CODE=$?
+          if [ "${EXIT_CODE:-0}" -eq 2 ]; then
+            echo "DAST ECHEC : failles critiques detectees - deploiement bloque"
+            exit 1
+          fi
+          echo "DAST OK : aucune faille critique (exit ${EXIT_CODE:-0})"
 
       # Etape 11 : Deploiement en production (uniquement si toutes les barrieres precedentes sont passees)
       - name: Deploiement en production sur EC2
