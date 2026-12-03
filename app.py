@@ -932,13 +932,6 @@ def metrics():
 
 
 
-# FAILLE DEMO BANDIT - injection de commande shell (B602 HIGH/HIGH)
-@app.route('/run')
-def run_cmd():
-    cmd = request.args.get('cmd', 'echo hello')
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    return jsonify({'output': result.stdout, 'error': result.stderr})
-
 if __name__ == '__main__':
     init_db()
     seed_db_if_empty()
